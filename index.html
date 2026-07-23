@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>你的美貌与性格，最吸引CORTIS里的谁？</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 30%, #0f3460 60%, #1a1a2e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* ==================== 兑换码页 ==================== */
+        .redeem-page {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .redeem-page .icon {
+            font-size: 60px;
+            display: block;
+            margin-bottom: 16px;
+        }
+        .redeem-page h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e2b0ff, #9f7aea, #667eea, #e2b0ff);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 4s ease infinite;
+            margin-bottom: 8px;
+        }
+        @keyframes gradientShift {
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+        .redeem-page .subtitle {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+        .redeem-input {
+            width: 100%;
+            max-width: 320px;
+            padding: 14px 20px;
+            font-size: 18px;
+            text-align: center;
+            letter-spacing: 3px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            color: #fff;
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        .redeem-input:focus {
+            border-color: #9f7aea;
+            box-shadow: 0 0 20px rgba(159, 122, 234, 0.25);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .redeem-input::placeholder {
+            color: rgba(255, 255, 255, 0.25);
+            letter-spacing: 1px;
+        }
+        .redeem-btn {
+            display: block;
+            margin: 16px auto 0;
+            padding: 14px 48px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #9f7aea, #667eea);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 30px rgba(159, 122, 234, 0.3);
+            font-family: inherit;
+        }
+        .redeem-btn:hover {
+            box-shadow: 0 12px 40px rgba(159, 122, 234, 0.5);
+            transform: translateY(-2px);
+        }
+        .redeem-btn:active {
+            transform: scale(0.97);
+        }
+        .redeem-error {
+            color: #ff8a8a;
+            font-size: 13px;
+            margin-top: 10px;
+            min-height: 20px;
+            transition: all 0.3s ease;
+        }
+
+        /* ==================== 头部 ==================== */
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        .header .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e2b0ff, #9f7aea, #667eea, #e2b0ff);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 4s ease infinite;
+            line-height: 1.4;
+        }
+        .header .subtitle {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+            margin-top: 6px;
+            letter-spacing: 1px;
+        }
+
+        /* 进度条 */
+        .progress-wrap {
+            margin-bottom: 25px;
+        }
+        .progress-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #9f7aea, #e2b0ff);
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+        .progress-text {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 12px;
+            text-align: right;
+            margin-top: 6px;
+        }
+
+        /* 题目卡片 */
+        .question-card {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 28px 24px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.3s ease;
+        }
+        .question-card:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+        .question-num {
+            display: inline-block;
+            background: linear-gradient(135deg, #9f7aea, #667eea);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+            letter-spacing: 1px;
+        }
+        .question-title {
+            color: #fff;
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        /* 选项 */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.02);
+            transition: all 0.25s ease;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .option:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .option.selected {
+            background: rgba(159, 122, 234, 0.2);
+            border-color: #9f7aea;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(159, 122, 234, 0.15);
+        }
+        .option-radio {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            flex-shrink: 0;
+            margin-top: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+        .option.selected .option-radio {
+            border-color: #9f7aea;
+            background: #9f7aea;
+        }
+        .option.selected .option-radio::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #fff;
+        }
+
+        /* 按钮 */
+        .btn-wrap {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 48px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #9f7aea, #667eea);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 30px rgba(159, 122, 234, 0.3);
+            font-family: inherit;
+        }
+        .btn:hover {
+            box-shadow: 0 12px 40px rgba(159, 122, 234, 0.5);
+            transform: translateY(-2px);
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* 结果页 */
+        .result-page {
+            display: none;
+        }
+        .result-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .result-header .member-emoji {
+            font-size: 64px;
+            display: block;
+        }
+        .result-header h2 {
+            font-size: 24px;
+            color: #fff;
+            margin-top: 10px;
+        }
+        .result-header .match-tag {
+            display: inline-block;
+            background: rgba(159, 122, 234, 0.3);
+            color: #e2b0ff;
+            font-size: 13px;
+            padding: 5px 16px;
+            border-radius: 20px;
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
+        .result-story {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 15px;
+            line-height: 1.9;
+            margin-bottom: 16px;
+        }
+        .result-story .role-badge {
+            display: inline-block;
+            background: rgba(102, 126, 234, 0.3);
+            color: #b8c6ff;
+            font-size: 12px;
+            padding: 3px 12px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .result-footer {
+            text-align: center;
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+            margin-top: 20px;
+        }
+        .restart-btn {
+            display: block;
+            margin: 24px auto 0;
+            padding: 10px 32px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        .restart-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        /* 同分弹窗 */
+        .tie-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        .tie-modal {
+            background: #1e1e3a;
+            border-radius: 20px;
+            padding: 30px 24px;
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+        .tie-modal h3 {
+            color: #fff;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+        .tie-modal p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .tie-option {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin: 8px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.25s ease;
+            font-family: inherit;
+        }
+        .tie-option:hover {
+            background: rgba(159, 122, 234, 0.25);
+            border-color: #9f7aea;
+        }
+
+        /* 响应式 */
+        @media (max-width: 500px) {
+            .container {
+                padding: 24px 16px;
+                border-radius: 18px;
+            }
+            .header h1,
+            .redeem-page h1 {
+                font-size: 21px;
+            }
+            .question-title {
+                font-size: 15px;
+            }
+            .option {
+                font-size: 13px;
+                padding: 12px 14px;
+            }
+            .result-story {
+                font-size: 14px;
+                padding: 18px;
+            }
+            .redeem-input {
+                font-size: 16px;
+                padding: 12px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ==================== 兑换码页 ==================== -->
+        <div id="redeemPage" class="redeem-page">
+            <span class="icon">🔑</span>
+            <h1>输入兑换码</h1>
+            <p class="subtitle">请输入有效的兑换码以解锁测试</p>
+            <input type="text" class="redeem-input" id="redeemInput" placeholder="请输入兑换码" maxlength="20" autocomplete="off">
+            <button class="redeem-btn" onclick="checkRedeemCode()">✨ 解锁测试 ✨</button>
+            <p class="redeem-error" id="redeemError"></p>
+        </div>
+
+        <!-- ==================== 主测试区 ==================== -->
+        <div id="quizArea" style="display:none;">
+            <div class="header">
+                <div class="icon">💫</div>
+                <h1>你的美貌与性格<br>最吸引CORTIS里的谁？</h1>
+                <div class="subtitle">✦ 16道情景题 · 解锁专属结局 ✦</div>
+            </div>
+            <div class="progress-wrap">
+                <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+                <div class="progress-text" id="progressText">0 / 16</div>
+            </div>
+
+            <div id="questionsContainer"></div>
+
+            <div class="btn-wrap">
+                <button class="btn" id="submitBtn" onclick="submitQuiz()">✨ 揭晓答案 ✨</button>
+            </div>
+        </div>
+
+        <!-- ==================== 结果页 ==================== -->
+        <div class="result-page" id="resultPage">
+            <div class="result-header">
+                <span class="member-emoji" id="resultEmoji"></span>
+                <h2 id="resultTitle"></h2>
+                <div class="match-tag" id="resultTag"></div>
+            </div>
+            <div class="result-story" id="resultStory"></div>
+            <div class="result-footer" id="resultFooter"></div>
+            <button class="restart-btn" onclick="restartQuiz()">🔄 重新测试</button>
+        </div>
+    </div>
+
+    <!-- ==================== 同分弹窗 ==================== -->
+    <div class="tie-modal-overlay" id="tieModalOverlay">
+        <div class="tie-modal">
+            <h3>✨ 命运的分岔口 ✨</h3>
+            <p>同时有两位成员被你深深吸引！<br>请选择你最想查看的结局：</p>
+            <button class="tie-option" id="tieOption1" onclick="resolveTie(0)"></button>
+            <button class="tie-option" id="tieOption2" onclick="resolveTie(1)"></button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 兑换码配置 ====================
+        // 在这里修改兑换码（可设置多个，英文逗号分隔）
+        const VALID_CODES = ['CORTIS2026'];
+
+        function checkRedeemCode() {
+            const input = document.getElementById('redeemInput').value.trim().toUpperCase();
+            const errorEl = document.getElementById('redeemError');
+
+            if (input === '') {
+                errorEl.textContent = '请输入兑换码';
+                return;
+            }
+
+            if (VALID_CODES.includes(input)) {
+                // 兑换成功
+                errorEl.textContent = '';
+                document.getElementById('redeemPage').style.display = 'none';
+                document.getElementById('quizArea').style.display = 'block';
+                renderQuestions();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                errorEl.textContent = '❌ 兑换码无效，请检查后重试';
+                document.getElementById('redeemInput').value = '';
+                document.getElementById('redeemInput').focus();
+            }
+        }
+
+        // 支持回车键提交兑换码
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('redeemInput').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    checkRedeemCode();
+                }
+            });
+        });
+
+        // ==================== 题目数据 ====================
+        const questions = [
+            // Q1 - 身份选择
+            {
+                id: 1,
+                title: '一觉醒来，你和CORTIS产生了交集。最希望以什么方式相遇？',
+                options: [
+                    { text: '成为他们的专属造型师——亲手打扮他们，也看尽素颜和刚醒的样子', role: 'stylist', member: null },
+                    { text: '品牌方派来的工作人员——广告拍摄、品牌活动中对接工作，短暂共事中他会记住你吗？',
+                        role: 'brand', member: null },
+                    { text: '不同公司的新女团成员——音乐节目后台相遇，跨公司合作舞台，暧昧在镜头后蔓延', role: 'idol',
+                        member: null },
+                    { text: '只是普通路人/粉丝——在首尔街头、上海某家店、深夜便利店，命运让你们短暂交错', role: 'fan',
+                        member: null },
+                ],
+                isRoleQ: true,
+            },
+            // Q2 - 成员①
+            {
+                id: 2,
+                title: '你正在工作室角落，成员①忽然摘下耳机，对着镜子里的你说："这个动作帮我看看。"你？',
+                options: [
+                    { text: '认真给出专业建议，他微微点头，嘴角有不易察觉的弧度', role: null, member: 1 },
+                    { text: '还没开口，他忽然凑近镜子做了个鬼脸，把你逗笑', role: null, member: 1 },
+                    { text: '指出力度问题，他正色道："你比编舞老师还严格。"眼里却有欣赏', role: null, member: 1 },
+                    { text: '你还没说话，他先不好意思了："算了算了，我再练练。"耳尖却红了', role: null, member: 1 },
+                    { text: '看完后你说"完美"，他低头笑了，小声说："那……只有你能看。"', role: null, member: 1 },
+                ],
+                isRoleQ: false,
+            },
+            // Q3 - 成员②
+            {
+                id: 3,
+                title: '拍摄现场，成员②冷着脸站在镜头前，摄影师都不敢搭话。你怎么做？',
+                options: [
+                    { text: '安静给他递一杯温水，他接过去，轻声说了句"谢谢"', role: null, member: 2 },
+                    { text: '在相机后面做鬼脸逗他，他终于破功笑了一下，整个棚的人都松了一口气', role: null, member: 2 },
+                    { text: '远远站着不打扰，休息时他主动走过来："你好像不怕我。"', role: null, member: 2 },
+                    { text: '拍到一半他忽然看你，问："你觉得哪边更好看？"冷脸下藏着认真', role: null, member: 2 },
+                    { text: '收工后他在走廊等你："刚才那个笑话，再说一遍。"然后自己先笑了', role: null, member: 2 },
+                ],
+                isRoleQ: false,
+            },
+            // Q4 - 成员③
+            {
+                id: 4,
+                title: '成员③在录音室里坐到凌晨，眼圈都红了还嘴硬说不累。你会？',
+                options: [
+                    { text: '点了他最爱的外卖放在门口，附纸条："队长也要吃饭。"', role: null, member: 3 },
+                    { text: '推门进去直接合上他的笔记本电脑："我给你十分钟，哭也好，靠着我睡也行。"', role: null, member: 3 },
+                    { text: '没进去，但在门外等到他关灯才离开，第二天假装不知道', role: null, member: 3 },
+                    { text: '发一首你自己录的demo给他听："你太累了，换我给你做首歌吧。"', role: null, member: 3 },
+                    { text: '什么都不说，坐在他旁边，安静地把头靠在他肩上', role: null, member: 3 },
+                ],
+                isRoleQ: false,
+            },
+            // Q5 - 成员④
+            {
+                id: 5,
+                title: '舞台后台，成员④换好衣服出来，发现你和别的成员聊得很开心。他会？',
+                options: [
+                    { text: '一言不发从你们中间穿过去，带起一阵风，然后整晚没理你', role: null, member: 4 },
+                    { text: '笑着加入聊天，但手臂"不经意"搭在你椅背上，宣示主权', role: null, member: 4 },
+                    { text: '直接走过来："姐，我耳返好像坏了。"——其实根本没坏', role: null, member: 4 },
+                    { text: '等到没人的时候把你堵在走廊，低头看你说："刚才跟他聊什么呢，嗯？"尾音上扬，眼神危险', role: null,
+                        member: 4 },
+                    { text: '当天晚上发来消息："睡了吗。"你回了他就不理你了，第二天才说："让你也等等我。"', role: null, member: 4 },
+                ],
+                isRoleQ: false,
+            },
+            // Q6 - 成员⑤
+            {
+                id: 6,
+                title: '泳池拍摄，成员⑤刚从水里上来，头发湿漉漉地朝你走来。他先说什么？',
+                options: [
+                    { text: '"有没有毛巾？"但眼睛亮晶晶地盯着你，像在等夸奖', role: null, member: 5 },
+                    { text: '"你刚才有没有拍我？我刚刚那个入水帅不帅？"', role: null, member: 5 },
+                    { text: '什么都没说，甩了甩头发上的水，笑着看你被溅到的反应', role: null, member: 5 },
+                    { text: '"水里好冷。"然后可怜巴巴看你，暗示想要你的外套', role: null, member: 5 },
+                    { text: '走到你面前忽然认真："你刚才看我的眼神……我很喜欢。"', role: null, member: 5 },
+                ],
+                isRoleQ: false,
+            },
+            // Q7 - 成员①
+            {
+                id: 7,
+                title: '成员①深夜开直播，弹幕问他"喜欢什么类型"。他的回答是？',
+                options: [
+                    { text: '"喜欢什么类型？"他想了想，忽然对着镜头笑了一下，关直播了', role: null, member: 1 },
+                    { text: '"二次元的。"然后立刻补充："开玩笑的——其实喜欢懂我的。"', role: null, member: 1 },
+                    { text: '他低头拨了拨吉他弦："能接受我偶尔发疯的人吧。"', role: null, member: 1 },
+                    { text: '没回答，但直播间背景里，你送他的小挂件被"不小心"碰到了镜头前', role: null, member: 1 },
+                    { text: '"这个不能说。"他看向镜头外的方向——那里只有你在', role: null, member: 1 },
+                ],
+                isRoleQ: false,
+            },
+            // Q8 - 成员②
+            {
+                id: 8,
+                title: '成员②在综艺里被要求做"最撩人的表情"。他做完后全场尖叫，却下意识看了你一眼。为什么？',
+                options: [
+                    { text: '因为他做的时候，脑子里想的是你', role: null, member: 2 },
+                    { text: '因为他做完就后悔了，怕你觉得油腻，表情管理瞬间崩塌变成冷脸', role: null, member: 2 },
+                    { text: '因为他想确认你有没有被撩到，结果你也在笑，他就放心了', role: null, member: 2 },
+                    { text: '因为他做表情前，手指偷偷指了你一下', role: null, member: 2 },
+                    { text: '因为他做完之后用口型对你说了句"假的"，只有你们两个人懂', role: null, member: 2 },
+                ],
+                isRoleQ: false,
+            },
+            // Q9 - 成员③
+            {
+                id: 9,
+                title: '成员③在签售会上被粉丝逗到脸红。你在后台看着，他下台后第一句话是？',
+                options: [
+                    { text: '"你别笑我了。"耳尖还是红的', role: null, member: 3 },
+                    { text: '"当队长好难，每次被调戏都要保持形象。"然后靠在你肩上叹气', role: null, member: 3 },
+                    { text: '"刚才那个粉丝说她是我的理想型……但我的理想型不在台下。"', role: null, member: 3 },
+                    { text: '"你能不能上台来，假装给我递水，这样我就能看你一眼。"', role: null, member: 3 },
+                    { text: '他没说话，但把签售时收到的一颗糖塞进了你手心', role: null, member: 3 },
+                ],
+                isRoleQ: false,
+            },
+            // Q10 - 成员④
+            {
+                id: 10,
+                title: '公司聚餐，成员④坐在你对面，全程没怎么说话。散场时你发现他醉了。他会？',
+                options: [
+                    { text: '所有人面前没事，一上车就把头靠在你肩上："别动，让我靠一会儿。"', role: null, member: 4 },
+                    { text: '你送他回家，他在电梯里忽然说："你今天穿这么好看，我很烦躁。"', role: null, member: 4 },
+                    { text: '借着酒劲抓住你手腕不放，第二天却假装什么都不记得', role: null, member: 4 },
+                    { text: '他其实没醉，只是想看看你会不会管他。你管了，他心里记一辈子', role: null, member: 4 },
+                    { text: '发来一段语音，声音有点哑："到家了吗。没到的话……我去接你。"', role: null, member: 4 },
+                ],
+                isRoleQ: false,
+            },
+            // Q11 - 成员⑤
+            {
+                id: 11,
+                title: '沙滩拍摄，成员⑤在沙滩排球中赢了，浑身是汗地冲到你面前。他的第一反应是？',
+                options: [
+                    { text: '"我赢了！奖励呢？"然后期待地看着你', role: null, member: 5 },
+                    { text: '把排球塞你怀里："下一局你和我一队，我保护你。"', role: null, member: 5 },
+                    { text: '直接撩起球衣下摆擦汗，然后发现你在看，咧嘴笑了', role: null, member: 5 },
+                    { text: '"走，我教你游泳。"已经拉起你的手往海边跑了', role: null, member: 5 },
+                    { text: '所有人都去庆祝，他悄悄对你说："你刚才喊加油的声音，最大。"', role: null, member: 5 },
+                ],
+                isRoleQ: false,
+            },
+            // Q12
+            {
+                id: 12,
+                title: '你生病请假，谁的反应最像他会做的事？',
+                options: [
+                    { text: '发来一段自己录的舞蹈视频："无聊就看，快点好起来。"视频最后写了个小小的"早日康复"', role: null,
+                        member: 1 },
+                    { text: '什么都没发，但第二天你桌上多了药和一盒粥，没有署名，但你认得那家店是他的最爱', role: null, member: 2 },
+                    { text: '打来电话，说"没有你在现场很乱"，然后给你弹了一段新写的曲子', role: null, member: 3 },
+                    { text: '发来消息："明天的拍摄取消了，因为你不在，我去也没意思。"', role: null, member: 4 },
+                    { text: '直接出现在你家楼下："我带了吃的。不用下来，放门口了，你拿一下。我走了。"', role: null,
+                        member: 5 },
+                ],
+                isRoleQ: false,
+            },
+            // Q13
+            {
+                id: 13,
+                title: '你在社交平台发了张自拍。他们谁的反应最让你心动？',
+                options: [
+                    { text: '什么都没评论，但下次见面时他手机壁纸换了——是你那张图加了二次元特效', role: null, member: 1 },
+                    { text: '评论了句"好看"，然后私信你："第三张角度更好。"——他居然看了不止一遍', role: null, member: 2 },
+                    { text: '在跨公司合作群组里发了你的自拍，配文"期待合作舞台"，然后秒删', role: null, member: 3 },
+                    { text: '点赞后立刻发来自拍，问："你更喜欢哪张？我的还是你的？"', role: null, member: 4 },
+                    { text: '评论："第一第一第一！"然后又评论一条："你最好看的那张是昨天发给我的那张。"', role: null,
+                        member: 5 },
+                ],
+                isRoleQ: false,
+            },
+            // Q14
+            {
+                id: 14,
+                title: '末场演唱会结束，漫天纸花落下。你站在侧台，他走到你面前时做了什么？',
+                options: [
+                    { text: '在漫天纸花里把卫衣帽子扣在你头上，拉低帽檐遮住你泛红的眼眶', role: null, member: 1 },
+                    { text: '从你身边走过时，手指轻轻碰了一下你的手背，像无意，但你知道不是', role: null, member: 2 },
+                    { text: '在人群中精准找到你的位置，远远地对你比了个只有你们懂的手势', role: null, member: 3 },
+                    { text: '把你拉进怀里，在人声鼎沸的角落短暂拥抱，然后放开，像什么也没发生', role: null, member: 4 },
+                    { text: '把你拽上台一起谢幕，全场尖叫，他在你耳边说："我的高光时刻，想和你共享。"', role: null,
+                        member: 5 },
+                ],
+                isRoleQ: false,
+            },
+            // Q15
+            {
+                id: 15,
+                title: '如果这是最后一次见面，他会用什么方式告别？',
+                options: [
+                    { text: '什么都不说，却在你转身时叫住你，往你包里塞了张手写纸条', role: null, member: 1 },
+                    { text: '说"走了啊"，然后在消失的最后一秒回头看你一眼', role: null, member: 2 },
+                    { text: '努力笑了一下，但眼睛红红的，声音有点抖："我会写歌的。你会听吧。"', role: null, member: 3 },
+                    { text: '用力抱了你一下，然后松开，压低声音说："别让我等太久。"', role: null, member: 4 },
+                    { text: '大大咧咧地挥手，笑得最灿烂，但转身后你听见他深呼吸的声音', role: null, member: 5 },
+                ],
+                isRoleQ: false,
+            },
+            // Q16
+            {
+                id: 16,
+                title: '最后，你更希望被他怎样定义？',
+                options: [
+                    { text: '唯一能让他从二次元走进三次元的人', role: null, member: 1 },
+                    { text: '冷脸下唯一能让他笑的存在', role: null, member: 2 },
+                    { text: '一米九队长唯一不用撑着的理由', role: null, member: 3 },
+                    { text: '他所有占有欲的唯一合法对象', role: null, member: 4 },
+                    { text: '永远只会对你摇尾巴的那只小土狗', role: null, member: 5 },
+                ],
+                isRoleQ: false,
+            },
+        ];
+
+        // ==================== 结局数据 ====================
+        const endings = {
+            1: {
+                emoji: '🦅',
+                title: '成员① —— 鹰系编舞天才',
+                tag: '你是唯一能让他从二次元走进三次元的人',
+                stylist: {
+                    badge: '🎨 造型师结局',
+                    story: '他练舞到凌晨三点，你陪在旁边改衣服。他忽然停音乐，走到你面前："别改了，回家。"<br><br>你说就差一点。他拿走你手里的针线，说："你比衣服重要。"<br><br>你愣住。他低头看着针线盒，耳朵红了："刚才那句话，我想说很久了。"',
+                    footer: '—— 高冷的吸血鬼孙子，把最温柔的台词留给了你。',
+                },
+                brand: {
+                    badge: '📋 品牌方结局',
+                    story: '广告拍摄结束，你收拾器材准备撤。他换好私服走出来，在门口停了一下。<br><br>"刚才那个镜头，"他说，"导演让我看镜头，但我看的是镜头后面的你。"<br><br>你还没反应过来，他已经戴上口罩走了，留下你一个人在棚里心跳加速。',
+                    footer: '—— 镜头是他的职业，但镜头后的你是他的私心。',
+                },
+                idol: {
+                    badge: '🎤 女团成员结局',
+                    story: '跨公司合作舞台排练，你作为合作女团成员第一次和他搭档。<br><br>他编了一段双人舞，排练时却总是对不上你的眼睛。<br><br>"你看着我。"你说。他深吸一口气，终于直视你——然后忘了下一个动作。<br><br>"这段删掉。"他蹲在地上，耳朵红透，"太难了，不是舞蹈难，是你。"<br><br>后来那段舞还是保留下来了。打歌那天，ending pose时他忽然小声说："这三天我练的不是舞，是怎么不对你心动。"',
+                    footer: '—— 编舞天才唯一的败笔，是遇见你之后所有的ending pose。',
+                },
+                fan: {
+                    badge: '🛍️ 纯偶遇结局',
+                    story: '上海，一家隐蔽的古着店。你在挑90年代的oversize牛仔外套，试穿时发现有人也在看同款。<br><br>抬头——是戴着口罩的他，但那双眼睛太好认了。<br><br>他愣了一下，然后用只有你们能听见的音量说："这件你穿更好看。"<br><br>他走之后，你发现衣服口袋里多了一张纸条，上面画了一只鹰，旁边写着："希望再见。"',
+                    footer: '—— 在千万人之中，他只给你留了一张纸条。',
+                },
+            },
+            2: {
+                emoji: '🐢',
+                title: '成员② —— 龟系冷脸少年',
+                tag: '你是他冷脸下唯一能让他笑的存在',
+                stylist: {
+                    badge: '🎨 造型师结局',
+                    story: '化妆间里只有你们两个人。他闭着眼睛让你上妆，忽然说："你手好稳。"<br><br>你笑着说这是基本功。他睁开眼睛，透过镜子看你："不是夸你技术好，是想说——你靠近的时候，我不会想躲。"<br><br>冷脸的少年，对全世界过敏，唯独对你免疫。',
+                    footer: '—— 他冷脸对着全世界，但把唯一的表情管理失败留给了你。',
+                },
+                brand: {
+                    badge: '📋 品牌方结局',
+                    story: '你是这次联名款拍摄的对接人。他全程冷脸，你一度以为他对合作不满。<br><br>收工后，他经纪人过来传话："他说想请你喝杯咖啡。"<br><br>你过去的时候，他正用吸管戳冰块，抬头看你一眼，又低下头："今天辛苦了。还有——你戴的这条项链，很配你。"<br><br>他记住了你的配饰。冷脸的人，观察力比谁都细。',
+                    footer: '—— 冷脸的人不轻易开口，但开口时，每一个字都值得反复听。',
+                },
+                idol: {
+                    badge: '🎤 女团成员结局',
+                    story: '跨公司的特别舞台，你是对方公司派来的合作成员。<br><br>排练时你走错了一个走位，气氛有点紧张。休息时他走到你旁边，没看你，对着镜子说："刚才那个错，我也犯过。"<br><br>你不确定他是在安慰你，直到他补了一句："但你别紧张。有我在，不会再错了。"<br><br>冷脸的人，温柔起来是最致命的。',
+                    footer: '—— 他用冷脸挡开全世界，却为你留了一条缝。',
+                },
+                fan: {
+                    badge: '🛍️ 纯偶遇结局',
+                    story: '首尔，弘大附近的一家小众香薰店。你在试闻一款木质调香薰，有人从你身边经过，又退回来。<br><br>他戴着黑色棒球帽，冷着脸看了你手里的香薰一眼："这款太甜了。"<br><br>你愣了一下。他已经拿起另一款递给你："这个适合你。"<br><br>说完就走了。你低头看那瓶香薰的标签——「Clean Cotton」，干净、舒服、不张扬。后来你才知道，那是他衣柜里常年用的同款。',
+                    footer: '—— 他帮你挑的香薰，和他身上的味道一样。',
+                },
+            },
+            3: {
+                emoji: '🦒',
+                title: '成员③ —— 长颈鹿队长',
+                tag: '你是一米九队长唯一不用撑着的理由',
+                stylist: {
+                    badge: '🎨 造型师结局',
+                    story: '你帮他整理领口，他一米九的身高让你不得不踮脚。<br><br>他看见了，主动弯下腰来，眼睛弯弯的："这样够吗？不够我可以蹲下。"<br><br>旁边工作人员都笑了。他的耳朵又红了，但没直起身，就那样弯着腰等你整理完。<br><br>一米九的队长，在你面前永远低得下头。',
+                    footer: '—— 他在全世界面前顶天立地，只在你面前弯腰。',
+                },
+                brand: {
+                    badge: '📋 品牌方结局',
+                    story: '采访结束，你整理录音笔的时候，他忽然问："这个会发出去吗？"<br><br>你说会的。他犹豫了一下："那刚才我说理想型是温柔的人……其实不是。"<br><br>你没反应过来。他挠了挠后脑勺，一米九的人缩成一团："理想型是……工作认真的人。刚才没敢说。"<br><br>他看着你。你手里的录音笔还开着，但他不在意。',
+                    footer: '—— 采访会结束，但他不敢说的那句话，一直在继续。',
+                },
+                idol: {
+                    badge: '🎤 女团成员结局',
+                    story: '跨公司合作企划，他的公司派他负责编曲，你是对方女团的主唱。<br><br>录音时他在调音台后面，每次你的part都反复调整混响。你问他为什么。<br><br>"你的声音值得最好的编曲。"他说完自己先不好意思了，假装去看电脑屏幕。<br><br>歌曲发布后，你拿到音源仔细听——intro里藏着他的声音，很小，但听得清："这首歌，给一个让我想写更好听的歌的人。"<br><br>跨公司的合作只有这一次。但他写给你的那首歌，在你们两间公司的共享曲库里躺了很久。',
+                    footer: '—— 他用音乐说了所有不敢当面说的话。',
+                },
+                fan: {
+                    badge: '🛍️ 纯偶遇结局',
+                    story: '首尔，一家藏在巷子里的黑胶唱片店。你在Jazz区翻找，发现有人在对面，透过唱片架的缝隙看你。<br><br>一米九的身高，唱片架根本挡不住他的脸。<br><br>他先开口了，用带着一点加拿大口音的英语："Oh, you like this one too?"——他手里拿着一张Chet Baker。<br><br>你说喜欢。他把唱片递给你："那就给你。我家里已经有这张了。"<br><br>后来你查了一下，那张唱片在韩国都很难买到。他撒了一个温柔的谎。',
+                    footer: '—— 一米九的队长，撒谎时耳朵会红。',
+                },
+            },
+            4: {
+                emoji: '🦊',
+                title: '成员④ —— 狐狸颜全能选手',
+                tag: '你是他所有占有欲的唯一合法对象',
+                stylist: {
+                    badge: '🎨 造型师结局',
+                    story: '他今天拍摄穿了件很露的衣服，你帮他调整衣摆时，他忽然抓住你的手腕。<br><br>"别碰这里。"他声音压低，"不然今天这个拍摄拍不下去了。"<br><br>你瞪他。他松开手，笑得很坏："开玩笑的——但也不是完全开玩笑。"<br><br>拍摄结束，你的手机响了。<br><br>"到家发消息。不发的话，我会去找你。"<br><br>——这是狐狸的第一条规矩：对他负责。',
+                    footer: '—— 狐狸的占有欲，从第一条消息开始就收不回来了。',
+                },
+                brand: {
+                    badge: '📋 品牌方结局',
+                    story: '你是这次代言的文案策划。他看完你的文案，说："这句\'独一无二\'，是在写我吗？"<br><br>你说当然是写产品。他靠近了一点："但我想听你说，是写我的。"<br><br>后面还有工作人员，但他的眼神就是在说——我不在乎谁在看。<br><br>你最终没说，但他走的时候给你发了条消息："文案可以改。但人是我的，不改。"',
+                    footer: '—— 品牌文案可以改，但他给你的备注改不了。',
+                },
+                idol: {
+                    badge: '🎤 女团成员结局',
+                    story: '跨公司合作舞台排练，有个男dancer给你示范动作。他站在旁边，一句话没说。<br><br>排练结束后，他在空无一人的走廊上堵住你。<br><br>"那个动作我也会。"他把你拉近，"下次找我。"<br><br>你还没说话，他就把你按进怀里，声音闷闷的："你今天跟他说了几句话，我都数着。跨公司的也不行。"',
+                    footer: '—— 狐狸吃醋不分公司，跨公司更不行。',
+                },
+                fan: {
+                    badge: '🛍️ 纯偶遇结局',
+                    story: '首尔，一家深夜便利店。你在挑泡面，有人从你身后伸手拿走了你正要拿的那碗。<br><br>是你最爱的口味。你转头，看见他戴着棒球帽，笑得很得意："我也喜欢这个。"<br><br>你没说话，他把泡面放回你手里："给你。不过作为交换——告诉我你叫什么。"<br><br>最后你也没告诉他名字。但一周后，你在便利店结账时发现你的会员卡上多了个积分兑换记录——有人用你的会员号，换了一杯你最爱喝的热饮。<br><br>兑换时间：凌晨一点。备注：下次告诉我名字。',
+                    footer: '—— 他没问到名字，但记住了你的会员号。',
+                },
+            },
+            5: {
+                emoji: '🐕',
+                title: '成员⑤ —— 小土狗泳男',
+                tag: '你是他永远只会对你摇尾巴的那只小土狗',
+                stylist: {
+                    badge: '🎨 造型师结局',
+                    story: '海边拍摄，他刚从水里上来，浑身湿透，黑皮在阳光下发光。<br><br>你拿着毛巾跑过去，他却不接。<br><br>"怎么了？"你问。<br><br>他看着你，湿漉漉的头发还在滴水，表情认真得不像平时那只小土狗："你帮我擦。"<br><br>你还没动，他先笑了，露出虎牙："开玩笑的——但毛巾你拿着，我冷。"<br><br>他把头低下，像一只等摸头的大型犬。',
+                    footer: '—— 他是所有人的小太阳，但只想做你一个人的大型犬。',
+                },
+                brand: {
+                    badge: '📋 品牌方结局',
+                    story: '水上运动品牌拍摄，你是对接人。他上岸后第一个找的人是你。<br><br>"拍得怎么样？"他问，水珠从锁骨往下滑。<br><br>你说很好。他摇头："不够好。我刚才偷看镜头了——因为你在看监视器。"<br><br>他说完自己先慌了："等等这个可以剪掉吧？我经纪人在哪儿？"<br><br>但你笑了。他就放心了，咧嘴笑的样子比阳光还亮。',
+                    footer: '—— 他的镜头感很好，除非你在看监视器。',
+                },
+                idol: {
+                    badge: '🎤 女团成员结局',
+                    story: '跨公司合作综艺，水上乐园特辑。你是对方女团派出的代表。<br><br>他游过来趴在泳道线上看你："你会游泳吗？"<br><br>你说会一点。他眼睛亮了："那我教你蝶泳！蝶泳最帅了！"<br><br>旁边的队友都在起哄。他回头冲他们喊了一句"别闹"，然后转回来小声说："我只教你一个人。你们公司的人不准听。"',
+                    footer: '—— 泳池是他的主场，但你来了，他就只想当你的私人教练。',
+                },
+                fan: {
+                    badge: '🛍️ 纯偶遇结局',
+                    story: '上海，外滩附近的一条小路。你在路边等朋友，一只排球滚到你脚边。<br><br>有人跑过来，皮肤被太阳晒成蜜色，湿透的白背心贴在身上。<br><br>"不好意思！"他捡起球，又看了你一眼，用不太标准的中文说："你——这里——很美。"<br><br>你愣了一下。他大概是想说"这里的夜景很美"，但语法错了。<br><br>他意识到自己说错，整个人慌起来："不是不是！我是说——算了就是你想的那个意思！"<br><br>远处朋友们在喊他。他跑了两步又回头："下次还来这里！我还在这里打排球！"<br><br>他没说出口的是——你一定要来。',
+                    footer: '—— 他的中文不够好，但"你"和"很美"放在一起就够了。',
+                },
+            },
+        };
+
+        // ==================== 状态管理 ====================
+        let answers = {};
+        let selectedRole = null;
+
+        // ==================== 渲染题目 ====================
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            questions.forEach((q, qIndex) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.innerHTML = `
+                    <span class="question-num">Q${q.id}</span>
+                    <div class="question-title">${q.title}</div>
+                    <div class="options" data-qid="${q.id}">
+                        ${q.options.map((opt, optIndex) => `
+                            <div class="option" data-qid="${q.id}" data-optindex="${optIndex}" onclick="selectOption(${q.id}, ${optIndex}, this)">
+                                <div class="option-radio"></div>
+                                <span>${opt.text}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            updateProgress();
+        }
+
+        function selectOption(qid, optIndex, el) {
+            const siblings = el.parentElement.querySelectorAll('.option');
+            siblings.forEach(s => s.classList.remove('selected'));
+            el.classList.add('selected');
+            answers[qid] = optIndex;
+
+            if (qid === 1) {
+                const q1 = questions[0];
+                selectedRole = q1.options[optIndex].role;
+            }
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answered = Object.keys(answers).length;
+            const total = questions.length;
+            const pct = Math.round((answered / total) * 100);
+
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.getElementById('progressText').textContent = answered + ' / ' + total;
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = answered < total;
+            btn.textContent = answered < total ? '✨ 请答完所有题目 ✨' : '✨ 揭晓答案 ✨';
+        }
+
+        // ==================== 提交 & 计分 ====================
+        function submitQuiz() {
+            if (Object.keys(answers).length < questions.length) {
+                alert('请答完所有16道题再揭晓答案哦～');
+                return;
+            }
+
+            let scores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+
+            for (let i = 1; i < questions.length; i++) {
+                const q = questions[i];
+                const chosenIdx = answers[q.id];
+                const chosenOption = q.options[chosenIdx];
+                if (chosenOption.member) {
+                    scores[chosenOption.member]++;
+                }
+            }
+
+            let maxScore = 0;
+            for (let m in scores) {
+                if (scores[m] > maxScore) maxScore = scores[m];
+            }
+
+            let topMembers = [];
+            for (let m in scores) {
+                if (scores[m] === maxScore) topMembers.push(parseInt(m));
+            }
+
+            if (topMembers.length === 1) {
+                showResult(topMembers[0]);
+            } else {
+                showTieModal(topMembers);
+            }
+        }
+
+        // ==================== 同分弹窗 ====================
+        let tieMembersCache = [];
+
+        function showTieModal(members) {
+            tieMembersCache = members;
+            const overlay = document.getElementById('tieModalOverlay');
+            const emojis = ['🦅', '🐢', '🦒', '🦊', '🐕'];
+            const names = ['①', '②', '③', '④', '⑤'];
+
+            document.getElementById('tieOption1').textContent = emojis[members[0] - 1] + ' 成员' + names[members[0] -
+                1];
+            document.getElementById('tieOption2').textContent = emojis[members[1] - 1] + ' 成员' + names[members[1] -
+                1];
+
+            overlay.style.display = 'flex';
+        }
+
+        function resolveTie(index) {
+            document.getElementById('tieModalOverlay').style.display = 'none';
+            showResult(tieMembersCache[index]);
+        }
+
+        // ==================== 显示结果 ====================
+        function showResult(memberNum) {
+            if (!selectedRole) selectedRole = 'stylist';
+
+            const ending = endings[memberNum];
+            const roleStory = ending[selectedRole];
+
+            document.getElementById('quizArea').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'block';
+
+            document.getElementById('resultEmoji').textContent = ending.emoji;
+            document.getElementById('resultTitle').textContent = ending.title;
+            document.getElementById('resultTag').textContent = ending.tag;
+            document.getElementById('resultStory').innerHTML = `
+                <div class="role-badge">${roleStory.badge}</div>
+                ${roleStory.story}
+            `;
+            document.getElementById('resultFooter').textContent = roleStory.footer;
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function restartQuiz() {
+            answers = {};
+            selectedRole = null;
+            document.getElementById('quizArea').style.display = 'block';
+            document.getElementById('resultPage').style.display = 'none';
+            document.getElementById('tieModalOverlay').style.display = 'none';
+            renderQuestions();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+
+</body>
+</html>
